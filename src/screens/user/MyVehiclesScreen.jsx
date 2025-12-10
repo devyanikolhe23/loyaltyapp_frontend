@@ -17,7 +17,7 @@ const MyVehiclesScreen = ({ navigation }) => {
 
   const fetchVehicles = async () => {
     try {
-      const token = await AsyncStorage.getItem('access'); // JWT auth token
+      const token = await AsyncStorage.getItem('access');
       const response = await fetch(`${BASE_URL}/api/vehicles/`, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -50,8 +50,7 @@ const MyVehiclesScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>My Vehicles</Text>
-
+      <Header title="My Vehicles" showBack={true} />
       {vehicles.length === 0 ? (
         <Text style={styles.noVehiclesText}>No vehicles added yet.</Text>
       ) : (
@@ -100,7 +99,7 @@ const MyVehiclesScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff7f7ff', paddingTop: 40, paddingHorizontal: 20 },
+  container: { flex: 1, backgroundColor: '#fff7f7ff' },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: { fontSize: 24, fontWeight: 'bold', color: '#333', marginBottom: 20 },
   noVehiclesText: { fontSize: 16, color: '#666', textAlign: 'center', marginTop: 50 },

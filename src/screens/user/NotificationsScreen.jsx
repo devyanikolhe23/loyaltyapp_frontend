@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import {
   View,
   Text,
@@ -12,10 +12,13 @@ import Icon from "react-native-vector-icons/Ionicons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 import Header from "../../components/Header";
-import { API_BASE } from '@env';
+import { API_BASE } from "@env";
+import { NotificationContext } from "../../context/NotificationContext";
+
 const BASE_URL = `${API_BASE}`;
 
 export default function NotificationSettingsScreen({ navigation }) {
+  const { notificationsEnabled } = useContext(NotificationContext);
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -27,12 +30,23 @@ export default function NotificationSettingsScreen({ navigation }) {
       if (!token) return;
 
       const res = await axios.get(`${BASE_URL}/api/notifications/`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
       });
-      console.log("📩 Notifications from API:", res.data);
-      setNotifications(res.data);
+
+      console.log("📩 Notifications response:", res.data);
+
+      // Backend returns either:
+      // { notifications_enabled: false, notifications: [] } OR [list]
+      if (res.data.notifications_enabled === false) {
+        // Server indicates notifications off — return empty list.
+        setNotifications([]);
+      } else if (Array.isArray(res.data)) {
+        // Backward compatibility if backend only returns list
+        setNotifications(res.data);
+      } else {
+        setNotifications(res.data.notifications || []);
+      }
+
     } catch (err) {
       console.log("❌ Notification fetch error:", err.response?.data || err.message);
     } finally {
@@ -48,38 +62,64 @@ export default function NotificationSettingsScreen({ navigation }) {
       if (!token) return;
 
       await axios.post(`${BASE_URL}/api/notifications/mark-read/${id}/`, {}, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
       });
 
       // Update UI locally after marking
       setNotifications((prev) =>
-        prev.map((n) =>
-          n.id === id ? { ...n, is_read: true } : n
-        )
+        prev.map((n) => (n.id === id ? { ...n, is_read: true } : n))
       );
     } catch (err) {
       console.log("❌ Mark as read error:", err.response?.data || err.message);
     }
   };
 
-  // ✅ Pull to refresh
-  const onRefresh = () => {
+  const onRefresh = async () => {
     setRefreshing(true);
-    fetchNotifications();
+    await fetchNotifications();
   };
 
-  useEffect(() => {
-    fetchNotifications();
-  }, []);
 
-  // ✅ Loader state
+  useEffect(() => {
+    // Initial fetch — UI rendering for disabled banner is driven by
+    // `notificationsEnabled` from the NotificationContext, so we don't
+    // need to read AsyncStorage here.
+    fetchNotifications();
+  }, [notificationsEnabled]);
+
+  // ✅ Loading state
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color="#007AFF" />
-        <Text style={{ marginTop: 10 }}>Loading notifications...</Text>
+      <View style={styles.container}>
+        <Header title="Notifications" showBack={true} />
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color="#007AFF" />
+          <Text style={{ marginTop: 10 }}>Loading notifications...</Text>
+        </View>
+      </View>
+    );
+  }
+
+  // ✅ Show "notifications off" message clearly when toggle is off
+  if (notificationsEnabled === false) {
+    return (
+      <View style={styles.container}>
+        <Header title="Notifications" showBack={true} />
+        <View style={styles.center}>
+          <Icon name="notifications-off-circle-outline" size={80} color="#999" />
+          <Text style={styles.disabledTitle}>Notifications are turned off</Text>
+          <Text style={styles.disabledSubtitle}>
+            You’ve turned off notifications in your Profile.{"\n"}
+            Turn them back on to receive alerts and updates.
+          </Text>
+
+          <TouchableOpacity
+            style={styles.enableButton}
+            onPress={() => navigation.navigate("ProfileStack", { screen: "ProfileScreen" })}
+          >
+            <Text style={styles.enableButtonText}>Go to Profile</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     );
   }
@@ -87,9 +127,14 @@ export default function NotificationSettingsScreen({ navigation }) {
   // ✅ Empty state
   if (notifications.length === 0) {
     return (
-      <View style={styles.center}>
-        <Icon name="notifications-off-outline" size={60} color="#888" />
-        <Text style={{ fontSize: 16, color: "#555", marginTop: 10 }}>No notifications yet</Text>
+      <View style={styles.container}>
+        <Header title="Notifications" showBack={true} />
+        <View style={styles.center}>
+          <Icon name="notifications-outline" size={60} color="#888" />
+          <Text style={{ fontSize: 16, color: "#555", marginTop: 10 }}>
+            No new notifications
+          </Text>
+        </View>
       </View>
     );
   }
@@ -108,13 +153,16 @@ export default function NotificationSettingsScreen({ navigation }) {
         />
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={[styles.title, item.is_read && { color: "#777" }]}>{item.title}</Text>
+        <Text style={[styles.title, item.is_read && { color: "#777" }]}>
+          {item.title}
+        </Text>
         <Text style={styles.message}>{item.message}</Text>
         <Text style={styles.time}>{item.created_at}</Text>
       </View>
     </TouchableOpacity>
   );
 
+  // ✅ Main render
   return (
     <View style={styles.container}>
       <Header title="Notifications" showBack={true} />
@@ -134,13 +182,13 @@ export default function NotificationSettingsScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f5f6fa",
-    padding: 10,
+    backgroundColor: "#f5f6fa",    
   },
   center: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
+    paddingHorizontal: 20,
   },
   notificationCard: {
     flexDirection: "row",
@@ -171,5 +219,30 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: "#999",
     marginTop: 5,
+  },
+  disabledTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+    color: "#333",
+    marginTop: 15,
+    textAlign: "center",
+  },
+  disabledSubtitle: {
+    fontSize: 14,
+    color: "#777",
+    marginTop: 8,
+    textAlign: "center",
+    lineHeight: 20,
+  },
+  enableButton: {
+    marginTop: 20,
+    backgroundColor: "#007AFF",
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+  },
+  enableButtonText: {
+    color: "#fff",
+    fontWeight: "600",
   },
 });

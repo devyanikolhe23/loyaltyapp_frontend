@@ -42,11 +42,11 @@ export default function StackNavigator() {
         component={ShowroomsScreen}
         options={{ headerShown: false }}
       />
-      <Stack.Screen
+      {/* <Stack.Screen
         name="NotificationSettingsScreen"
         component={NotificationSettingsScreen}
         options={{ headerShown: false }}
-      />
+      /> */}
 
       <Stack.Screen
         name="ServiceStack"

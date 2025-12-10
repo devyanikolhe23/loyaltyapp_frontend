@@ -19,6 +19,7 @@ export default function BookingStack() {
               options={{ title: "Edit Booking" }}
             />
       <Stack.Screen name="BookingConfirmationScreen" component={BookingConfirmationScreen}/>
+      
     </Stack.Navigator>
   );
 }

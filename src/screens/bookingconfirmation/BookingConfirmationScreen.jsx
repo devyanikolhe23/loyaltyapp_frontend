@@ -1,11 +1,11 @@
 
 import React, { useEffect, useState } from 'react';
-import { View, ScrollView, StyleSheet, Text } from "react-native";
+import { View, ScrollView, StyleSheet, Text, TouchableOpacity } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import BookingDetailsCard from "../../components/bookingconfirmation/BookingDetailsCard";
 import ActionButtons from "../../components/bookingconfirmation/ActionButtons";
-
-export default function BookingConfirmationScreen({ route }) {
+import Header from '../../components/Header';
+export default function BookingConfirmationScreen({ route ,navigation}) {
   const booking = route?.params?.booking;
 
   // ✅ Extract all possible params safely
@@ -36,7 +36,12 @@ export default function BookingConfirmationScreen({ route }) {
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.backButton}
+        >
+          <Icon name="arrow-back" size={28} color="#000" padding= {4} />
+        </TouchableOpacity>
         <Text style={styles.title}>Booking Confirmed</Text>
 
         <View style={styles.iconContainer}>
@@ -69,7 +74,7 @@ export default function BookingConfirmationScreen({ route }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
-  content: { padding: 20, paddingBottom: 100 },
+  content: { paddingBottom: 100 },
   title: {
     fontSize: 20,
     fontWeight: "bold",

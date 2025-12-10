@@ -13,6 +13,7 @@ import {
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation } from "@react-navigation/native";
+import Header from "../../components/Header";
 import { API_BASE } from '@env';
 const BASE_URL = `${API_BASE}`;
 
@@ -24,7 +25,7 @@ export default function PromotionsPage({ route = {} }) {
   const { promo: selectedPromo } = route.params || {};
   const navigation = useNavigation();
 
-  const [banner, setBanner] = useState(null); // currently shown banner (full promo object)
+  const [banner, setBanner] = useState(null); 
   const [featured, setFeatured] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -227,6 +228,7 @@ export default function PromotionsPage({ route = {} }) {
 
   return (
     <View style={styles.page}>
+      <Header title="Promotions" showBack={true} />
       <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
         {/* Banner */}
         {banner && (

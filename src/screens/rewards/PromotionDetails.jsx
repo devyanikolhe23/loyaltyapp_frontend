@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import AsyncStorage from "@react-native-async-storage/async-storage";
-
+import Header from "../../components/Header";
 export default function PromotionDetailsScreen({ route, navigation }) {
   const { promo } = route.params;
 
@@ -25,6 +25,7 @@ export default function PromotionDetailsScreen({ route, navigation }) {
   };
 
   return (
+    
     <ScrollView style={styles.container}>
       <Image source={{ uri: promo.image }} style={styles.bannerImage} />
       <Text style={styles.title}>{promo.title}</Text>

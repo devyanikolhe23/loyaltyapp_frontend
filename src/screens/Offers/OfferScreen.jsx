@@ -111,7 +111,7 @@ const OffersScreen = () => {
 
   return (
     <View style={styles.container}>
-      <Header title="Offers" showBack={false} />
+      <Header title="Offers" showBack={true} />
       <ScrollView
         contentContainerStyle={styles.scrollContainer}
         refreshControl={

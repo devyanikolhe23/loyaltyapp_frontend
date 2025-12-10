@@ -13,6 +13,7 @@ import AuthStack from './AuthStack';
 import OfferStack from './OfferStack';
 
 import ServiceStatusScreen from "../screens/services/ServiceStatusScreen";
+import ProfileStack from './ProfileStack';
 const Stack = createStackNavigator();
 
 
@@ -53,7 +54,7 @@ export default function HomeStackNavigator() {
       <Stack.Screen name="RewardsStack" component={RewardsStack}/>
       <Stack.Screen name="AuthStack" component={AuthStack}/>
       <Stack.Screen name="OfferStack" component={OfferStack}/>
-
+      <Stack.Screen name="ProfileStack" component={ProfileStack} />
 
     </Stack.Navigator>
   );

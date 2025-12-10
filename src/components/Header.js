@@ -5,12 +5,12 @@ import { useNavigation, DrawerActions, useFocusEffect } from "@react-navigation/
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 import { API_BASE } from '@env';
-const BASE_URL = `${API_BASE}`; // ⚠️ Replace with your backend IP
+const BASE_URL = `${API_BASE}`; 
 
 export default function Header({ title, showBack }) {
   const navigation = useNavigation();
   const [unreadCount, setUnreadCount] = useState(0);
-
+  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const toggleDrawer = () => {
     navigation.dispatch(DrawerActions.toggleDrawer());
   };
@@ -19,7 +19,16 @@ export default function Header({ title, showBack }) {
     try {
       const token = await AsyncStorage.getItem("access");
       if (!token) return;
+      const notifPref = await AsyncStorage.getItem("notifications_enabled");
+      if (notifPref !== null) {
+        const enabled = JSON.parse(notifPref);
+        setNotificationsEnabled(enabled);
 
+        if (!enabled) {
+          setUnreadCount(0);
+          return;
+        }
+      }
       const res = await axios.get(`${BASE_URL}/api/notifications/unread-count/`, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -31,7 +40,13 @@ export default function Header({ title, showBack }) {
       console.log("❌ Notification count fetch error:", error.response?.data || error.message);
     }
   };
-
+  useEffect(() => {
+    const loadNotificationPreference = async () => {
+      const val = await AsyncStorage.getItem("notifications_enabled");
+      if (val !== null) setNotificationsEnabled(JSON.parse(val));
+    };
+    loadNotificationPreference();
+  }, []);
   // ✅ Refresh count whenever header becomes visible
   useFocusEffect(
     React.useCallback(() => {
@@ -56,8 +71,12 @@ export default function Header({ title, showBack }) {
 
       <TouchableOpacity onPress={() => navigation.navigate("NotificationSettingsScreen")}>
         <View>
-          <Icon name="notifications-outline" size={28} color="#333" />
-          {unreadCount > 0 && (
+          <Icon
+            name={notificationsEnabled ? "notifications-outline" : "notifications-off-outline"}
+            size={28}
+            color={notificationsEnabled ? "#333" : "#999"} // dim color if disabled
+          />
+          {notificationsEnabled && unreadCount > 0 && (
             <View style={styles.badge}>
               <Text style={styles.badgeText}>{unreadCount}</Text>
             </View>
@@ -73,7 +92,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: 15,
+    padding: 16,
     backgroundColor: "#f5f5f5",
     elevation: 2,
   },

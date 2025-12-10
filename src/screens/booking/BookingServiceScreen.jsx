@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef  } from "react";
 import {
   View,
   ScrollView,
@@ -13,11 +13,27 @@ import ServiceSelection from "../../components/bookingService/ServiceSelection";
 import DateTimePickerComponent from "../../components/bookingService/DateTimePicker";
 import VehicleDetailsForm from "../../components/bookingService/VehicleDetailsForm";
 import Header from "../../components/Header";
-
 import { API_BASE } from "@env";
 const BASE_URL = `${API_BASE}`;
 
 export default function BookingServiceScreen({ navigation, route = {} }) {
+  const isMounted = useRef(true);
+
+useEffect(() => {
+  const unsubscribe = navigation.addListener("beforeRemove", () => {
+    if (isMounted.current) {
+      // safely close picker before navigation
+      setAppointmentDate(null);
+      setAppointmentTime(null);
+    }
+  });
+   return () => {
+    // cleanup on unmount
+    isMounted.current = false;
+    unsubscribe();
+  };
+}, [navigation]);
+
   // ============================
   // ROUTE PARAMS
   // ============================
@@ -135,95 +151,92 @@ export default function BookingServiceScreen({ navigation, route = {} }) {
   // APPLY COUPON
   // ============================
   const handleApplyCoupon = async () => {
-    if (!appliedCouponCode) {
-      Alert.alert("No Coupon", "Please select a coupon first.");
-      return;
+  if (!appliedCouponCode) {
+    Alert.alert("No Coupon", "Please select a coupon first.");
+    return;
+  }
+
+  const token = await AsyncStorage.getItem("access");
+  if (!token) {
+    Alert.alert("Login Required", "Please login again.");
+    return;
+  }
+
+  try {
+    const payload = {
+      services: services.map((s) => s.id),
+      appointment_date: appointmentDate,
+      appointment_time: appointmentTime,
+      vehicle_make: vehicle.make,
+      vehicle_model: vehicle.model,
+      vehicle_year: vehicle.year,
+    };
+
+    // ✅ Create booking if not present
+    let tempBookingId = bookingId;
+    if (!tempBookingId) {
+      const bookingRes = await axios.post(`${BASE_URL}/api/bookings/`, payload, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      tempBookingId = bookingRes.data.id;
+      if (!tempBookingId) throw new Error("Booking not created.");
+      setBookingId(tempBookingId);
     }
 
-    let token = await AsyncStorage.getItem("access");
-    if (!token) {
-      Alert.alert("Login Required", "Please login again.");
-      return;
+    console.log("🧾 Applying Coupon:", appliedCouponCode, "Booking ID:", tempBookingId);
+
+    // ✅ Apply coupon
+    const res = await axios.post(
+      `${BASE_URL}/api/coupons/apply/`,
+      {
+        coupon_code: appliedCouponCode.trim(),
+        booking_id: tempBookingId,
+      },
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+
+    setOriginalPrice(res.data.original_price);
+    setDiscountedPrice(res.data.discounted_price);
+
+    Alert.alert("Coupon Applied", res.data.message);
+  } catch (error) {
+    console.log("🚨 Coupon Apply Error →", error.response?.data || error.message);
+
+    const backendError = error.response?.data;
+    let errorText =
+      backendError?.detail ||
+      backendError?.error ||
+      backendError?.message ||
+      backendError?.non_field_errors?.[0] ||
+      backendError?.coupon_code?.[0] ||
+      JSON.stringify(backendError);
+
+    const lowerText = (errorText || "").toLowerCase();
+    let userMessage = "Coupon application failed.";
+
+    if (lowerText.includes("expired")) {
+      userMessage = `Sorry, coupon "${appliedCouponCode}" has expired.`;
+    } else if (
+      lowerText.includes("invalid") ||
+      lowerText.includes("not found") ||
+      lowerText.includes("does not exist")
+    ) {
+      userMessage = `Coupon code "${appliedCouponCode}" is invalid.`;
+    } else if (lowerText.includes("already used")) {
+      userMessage = `Coupon "${appliedCouponCode}" has already been used.`;
+    } else if (lowerText.includes("not applicable")) {
+      userMessage = `Coupon "${appliedCouponCode}" is not valid for selected services.`;
+    } else {
+      userMessage = errorText.includes("Coupon")
+        ? errorText
+        : "Unable to apply coupon.";
     }
 
-    try {
-      const payload = {
-        services: services.map((s) => s.id),
-        appointment_date: appointmentDate,
-        appointment_time: appointmentTime,
-        vehicle_make: vehicle.make,
-        vehicle_model: vehicle.model,
-        vehicle_year: vehicle.year,
-      };
+    Alert.alert("Coupon Error", userMessage);
+  }
+};
 
-      // Create booking if needed
-      let tempBookingId = bookingId;
-      if (!tempBookingId) {
-        const bookingRes = await axios.post(`${BASE_URL}/bookings/`, payload, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        tempBookingId = bookingRes.data.id;
-        setBookingId(tempBookingId);
-      }
-
-      // Apply coupon
-      const res = await axios.post(
-        `${BASE_URL}/api/coupons/apply/`,
-        { coupon_code: appliedCouponCode, booking_id: tempBookingId },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      setOriginalPrice(res.data.original_price);
-      setDiscountedPrice(res.data.discounted_price);
-
-      Alert.alert("Coupon Applied", res.data.message);
-    } catch (error) {
-      const backendError = error.response?.data;
-      console.log("Full Coupon Error →", backendError);
-
-      let errorText =
-        backendError?.detail ||
-        backendError?.error ||
-        backendError?.message ||
-        backendError?.non_field_errors?.[0] ||
-        backendError?.coupon_code?.[0] ||
-        JSON.stringify(backendError);
-
-      const lowerText = errorText.toLowerCase();
-      let userMessage = "Coupon application failed.";
-
-      if (lowerText.includes("expired")) {
-        userMessage = `Sorry, coupon "${appliedCouponCode}" has expired.`;
-      } else if (
-        lowerText.includes("invalid") ||
-        lowerText.includes("not found") ||
-        lowerText.includes("does not exist")
-      ) {
-        userMessage = `Coupon code "${appliedCouponCode}" is invalid.`;
-      } else if (
-        lowerText.includes("already used") ||
-        lowerText.includes("already applied")
-      ) {
-        userMessage = `Coupon "${appliedCouponCode}" has already been used.`;
-      } else if (
-        lowerText.includes("minimum") ||
-        lowerText.includes("spend")
-      ) {
-        userMessage = errorText;
-      } else if (
-        lowerText.includes("not applicable") ||
-        lowerText.includes("service")
-      ) {
-        userMessage = `Coupon "${appliedCouponCode}" is not valid for selected services.`;
-      } else {
-        userMessage = errorText.includes("Coupon")
-          ? errorText
-          : "Unable to apply coupon.";
-      }
-
-      Alert.alert("Coupon Error", userMessage);
-    }
-  };
 
   // Fetch valid offers
   useEffect(() => {
@@ -360,7 +373,7 @@ export default function BookingServiceScreen({ navigation, route = {} }) {
         b.vehicle_make === vehicle.make &&
         b.vehicle_model === vehicle.model &&
         b.vehicle_year === vehicle.year &&
-        ["in_progress", "completed", "ready_for_pickup"].includes(b.status)
+       ["pending", "in_progress", "ready_for_pickup", "rescheduled"].includes(b.status)
     );
 
     if (activeBooking) {
@@ -492,6 +505,37 @@ export default function BookingServiceScreen({ navigation, route = {} }) {
           0
         );
 
+        // If a coupon was selected earlier, apply it to THIS booking id so
+        // the backend updates booking.total_price and returns accurate pricing
+        if (appliedCouponCode && finalBookingData?.id) {
+          try {
+            console.log('🧾 Applying coupon to created booking...', appliedCouponCode);
+            const couponRes = await axios.post(
+              `${BASE_URL}/api/coupons/apply/`,
+              { coupon_code: appliedCouponCode.trim(), booking_id: finalBookingData.id },
+              { headers: { Authorization: `Bearer ${token}` } }
+            );
+            console.log('✅ Coupon apply response after create:', couponRes.data);
+
+            if (couponRes.data?.original_price !== undefined) {
+              originalPriceForDisplay = parseFloat(couponRes.data.original_price) || originalPriceForDisplay;
+              setOriginalPrice(couponRes.data.original_price);
+            }
+            if (couponRes.data?.discounted_price !== undefined) {
+              finalTotalPrice = parseFloat(couponRes.data.discounted_price) || finalTotalPrice;
+              setDiscountedPrice(couponRes.data.discounted_price);
+            }
+            if (couponRes.data?.booking) {
+              finalBookingData = { ...finalBookingData, ...couponRes.data.booking };
+              if (couponRes.data.booking.total_price !== undefined) {
+                finalTotalPrice = parseFloat(couponRes.data.booking.total_price) || finalTotalPrice;
+              }
+            }
+          } catch (couponErr) {
+            console.log('⚠️ Coupon apply failed after booking create:', couponErr.response?.data || couponErr);
+          }
+        }
+
         // If reward was applied, call the redeem endpoint to get the updated pricing
         if (rewardId && finalBookingData?.id) {
           try {
@@ -579,36 +623,43 @@ export default function BookingServiceScreen({ navigation, route = {} }) {
             2
           )}`;
         }
-      } else if (appliedCouponCode) {
-        title = "Coupon Applied!";
-        const saved = (
-          originalPriceForDisplay - finalTotalPrice
-        ).toFixed(2);
+      }else if (appliedCouponCode) {
+          title = "Coupon Applied!";
 
-        message = `Coupon ${appliedCouponCode} applied!\nYou saved ₹${saved}\nFinal Price: ₹${finalTotalPrice.toFixed(
-          2
-        )}`;
-      }
+          // Prefer the backend values if available
+          const orig = originalPrice ?? originalPriceForDisplay ?? 0;
+          const final = discountedPrice ?? finalTotalPrice ?? 0;
 
+          const saved = (orig - final).toFixed(2);
+
+          message = `Coupon ${appliedCouponCode} applied!\nYou saved ₹${saved}\nFinal Price: ₹${final.toFixed(2)}`;
+        }
+
+  const handleNavigationAfterBooking = (finalBookingData) => {
+  // ✅ Hide picker safely before navigating
+  setAppointmentDate(null);
+  setAppointmentTime(null);
+
+  navigation.navigate("Services", {
+    screen: "BookingConfirmationScreen",
+    params: {
+      booking: finalBookingData,
+      selectedServices: services,
+      totalPrice: discountedPrice ?? finalTotalPrice,
+      originalPrice: originalPrice ?? originalPriceForDisplay,
+      couponApplied: appliedCouponCode || null,
+      discount: route.params?.discount || 0,
+      offerTitle: route.params?.offerTitle || "",
+      promo,
+      source: promo ? "promotion" : "offer",
+    },
+  });
+};
       // Navigate to Confirmation
       Alert.alert(title, message, [
         {
           text: "OK",
-          onPress: () =>
-            navigation.navigate("Services", {
-              screen: "BookingConfirmationScreen",
-              params: {
-                booking: finalBookingData,
-                selectedServices: services,
-                totalPrice: finalTotalPrice,
-                originalPrice: originalPriceForDisplay,
-                couponApplied: appliedCouponCode || null,
-                discount: route.params?.discount || 0,
-                offerTitle: route.params?.offerTitle || "",
-                promo,
-                source: promo ? "promotion" : "offer",
-              },
-            }),
+          onPress: () => handleNavigationAfterBooking(finalBookingData),
         },
       ]);
     } catch (error) {
@@ -735,9 +786,11 @@ export default function BookingServiceScreen({ navigation, route = {} }) {
           defaultDate={appointmentDate}
           defaultTime={appointmentTime}
           onSelectDateTime={(date, time) => {
+            if (!isMounted.current) return;
             setAppointmentDate(date);
             setAppointmentTime(time);
           }}
+          
         />
 
         <VehicleDetailsForm

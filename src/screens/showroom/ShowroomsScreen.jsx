@@ -87,7 +87,7 @@ const ShowroomsScreen = () => {
           <Ionicons name="arrow-back" size={24} color="#000" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Showrooms</Text>
-        <View style={{ width: 24 }} /> {/* placeholder for alignment */}
+        <View style={{ width: 24 }} /> 
       </View>
 
       {/* Search Bar */}

@@ -1,27 +1,42 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 
 export default function DateTimePickerComponent({ defaultDate, defaultTime, onSelectDateTime }) {
   const [isPickerVisible, setPickerVisible] = useState(false);
   const [selectedDateTime, setSelectedDateTime] = useState(null);
+  const isMounted = useRef(true);
 
   useEffect(() => {
-    // ✅ If editing, pre-fill displayed date/time
     if (defaultDate && defaultTime) {
       setSelectedDateTime(`${defaultDate} ${defaultTime}`);
     }
+
+    // ✅ Cleanup on unmount: safely close picker
+    return () => {
+      isMounted.current = false;
+      // Ensure picker is closed before component unmounts
+      setPickerVisible(false);
+    };
   }, [defaultDate, defaultTime]);
 
-  const showPicker = () => setPickerVisible(true);
-  const hidePicker = () => setPickerVisible(false);
+  const showPicker = () => {
+    if (isMounted.current) setPickerVisible(true);
+  };
+
+  const hidePicker = () => {
+    if (isMounted.current) setPickerVisible(false);
+  };
 
   const handleConfirm = (date) => {
     hidePicker();
     const formattedDate = date.toISOString().split("T")[0]; // YYYY-MM-DD
     const formattedTime = date.toTimeString().split(" ")[0]; // HH:MM:SS
-    setSelectedDateTime(`${formattedDate} ${formattedTime}`);
-    onSelectDateTime(formattedDate, formattedTime);
+
+    if (isMounted.current) {
+      setSelectedDateTime(`${formattedDate} ${formattedTime}`);
+      onSelectDateTime?.(formattedDate, formattedTime);
+    }
   };
 
   return (
@@ -34,11 +49,13 @@ export default function DateTimePickerComponent({ defaultDate, defaultTime, onSe
         </Text>
       </TouchableOpacity>
 
+      {/* ✅ Prevent crash by disabling hardware back & auto-close on unmount */}
       <DateTimePickerModal
         isVisible={isPickerVisible}
         mode="datetime"
         onConfirm={handleConfirm}
         onCancel={hidePicker}
+        onHide={hidePicker} // ensures proper close event
       />
     </View>
   );

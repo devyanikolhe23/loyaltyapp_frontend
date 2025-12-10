@@ -3,7 +3,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import AddVehicleForm from '../../components/MyVehicles/AddVehicleForm';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
+import Header from "../../components/Header";
 import { API_BASE } from '@env';
 const BASE_URL = `${API_BASE}`;
 
@@ -42,7 +42,7 @@ const AddVehicleScreen = ({ navigation, route }) => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Add New Vehicle</Text>
+      <Header title="Add New Vehicle" showBack={true} />
       <AddVehicleForm onSubmit={handleSubmit} />
     </View>
   );
@@ -50,7 +50,7 @@ const AddVehicleScreen = ({ navigation, route }) => {
 
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff', paddingTop: 40 },
+  container: { flex: 1, backgroundColor: '#fff' },
   header: { fontSize: 24, fontWeight: 'bold', marginBottom: 20, textAlign: 'center' },
 });
 

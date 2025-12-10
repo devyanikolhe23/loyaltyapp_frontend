@@ -30,6 +30,7 @@ export default function HomeScreen() {
   const [banner, setBanner] = useState(null);
 
   const [loading, setLoading] = useState(true);
+  
 
   // ===== FETCH RECALLS AND PROMOTIONS =====
   useEffect(() => {
@@ -143,179 +144,179 @@ export default function HomeScreen() {
     );
   }
 
-return (
-  <SafeAreaView style={styles.container}>
-    <Header title="Home" />
-    <ScrollView showsVerticalScrollIndicator={false}>
+  return (
+    <SafeAreaView style={styles.container}>
+      <Header title="Home" />
+      <ScrollView showsVerticalScrollIndicator={false}>
 
-      {/* 🚗 Vehicle Recalls Slider */}
-      {
-        recalls.length > 0 && (
-          <>
-            <Text style={styles.sectionTitle}>Vehicle Recalls</Text>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={styles.recallsSlider}
-            >
-              {recalls.map((item, index) => (
-                <View key={item.id} style={styles.recallCard}>
-                  <View style={styles.recallHeader}>
-                    <Text style={styles.recallTitle}>{item.recall_title}</Text>
-                    <Text style={[styles.recallTag, {
-                      backgroundColor:
-                        item.urgency === "urgent" ? "#B91C1C" :
-                          item.urgency === "important" ? "#B45309" : "#2563EB",
-                    }]}>
-                      {item.urgency.toUpperCase()}
-                    </Text>
-                  </View>
-
-                  <Text style={styles.recallVehicle}>{item.vehicle}</Text>
-                  <Text style={styles.recallDesc} numberOfLines={3}>
-                    {item.description}
-                  </Text>
-
-                  {/* Show green checkmark if completed */}
-                  {item.status === 'completed' && (
-                    <Text style={styles.completedText}>
-                      This recall was completed on {item.last_service_date || 'recently'}
-                    </Text>
-                  )}
-
-                  <View style={styles.recallBtnRow}>
-                    {/* Always show Schedule / Service Again */}
-                    <TouchableOpacity
-                      style={[styles.recallButton, {
-                        backgroundColor: item.status === 'completed' ? "#16A34A" : "#2B70F7"
-                      }]}
-                      onPress={() => handleScheduleService(item)}
-                    >
-                      <Text style={styles.recallBtnText}>
-                        {item.status === 'completed' ? "Service Again" : "Schedule Service"}
+        {/* 🚗 Vehicle Recalls Slider */}
+        {
+          recalls.length > 0 && (
+            <>
+              <Text style={styles.sectionTitle}>Vehicle Recalls</Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.recallsSlider}
+              >
+                {recalls.map((item, index) => (
+                  <View key={item.id} style={styles.recallCard}>
+                    <View style={styles.recallHeader}>
+                      <Text style={styles.recallTitle}>{item.recall_title}</Text>
+                      <Text style={[styles.recallTag, {
+                        backgroundColor:
+                          item.urgency === "urgent" ? "#B91C1C" :
+                            item.urgency === "important" ? "#B45309" : "#2563EB",
+                      }]}>
+                        {item.urgency.toUpperCase()}
                       </Text>
-                    </TouchableOpacity>
+                    </View>
 
-                    {/* Optional: Check Status button */}
-                    <TouchableOpacity
-                      style={[styles.recallButton, { backgroundColor: "#6B7280" }]}
-                      onPress={() => handleCheckStatus(item)}
-                    >
-                      <Text style={styles.recallBtnText}>Check Status</Text>
-                    </TouchableOpacity>
+                    <Text style={styles.recallVehicle}>{item.vehicle}</Text>
+                    <Text style={styles.recallDesc} numberOfLines={3}>
+                      {item.description}
+                    </Text>
+
+                    {/* Show green checkmark if completed */}
+                    {item.status === 'completed' && (
+                      <Text style={styles.completedText}>
+                        This recall was completed on {item.last_service_date || 'recently'}
+                      </Text>
+                    )}
+
+                    <View style={styles.recallBtnRow}>
+                      {/* Always show Schedule / Service Again */}
+                      <TouchableOpacity
+                        style={[styles.recallButton, {
+                          backgroundColor: item.status === 'completed' ? "#16A34A" : "#2B70F7"
+                        }]}
+                        onPress={() => handleScheduleService(item)}
+                      >
+                        <Text style={styles.recallBtnText}>
+                          {item.status === 'completed' ? "Service Again" : "Schedule Service"}
+                        </Text>
+                      </TouchableOpacity>
+
+                      {/* Optional: Check Status button */}
+                      <TouchableOpacity
+                        style={[styles.recallButton, { backgroundColor: "#6B7280" }]}
+                        onPress={() => handleCheckStatus(item)}
+                      >
+                        <Text style={styles.recallBtnText}>Check Status</Text>
+                      </TouchableOpacity>
+                    </View>
                   </View>
-                </View>
-              ))}
-            </ScrollView>
-          </>
-        )
-      }
+                ))}
+              </ScrollView>
+            </>
+          )
+        }
 
-      {/* 🏎️ Book Service Banner (unchanged) */}
-      {
-        recalls.length === 0 && (
-          <View style={styles.banner}>
-            <Image
-              source={{ uri: 'https://www.linkpicture.com/q/sportscar.png' }}
-              style={styles.bannerImage}
-            />
-            <View style={styles.bannerOverlay}>
-              <Text style={styles.bannerTitle}>Book Your Next Service</Text>
-              <Text style={styles.bannerSubtitle}>
-                Quick and easy booking for all your car needs.
-              </Text>
-              <TouchableOpacity
-                style={styles.bookNowButton}
-                onPress={() => navigation.navigate("BookingServiceScreen")}
-              >
-                <Text style={styles.bookNowText}>Book Now</Text>
-              </TouchableOpacity>
+        {/* 🏎️ Book Service Banner (unchanged) */}
+        {
+          recalls.length === 0 && (
+            <View style={styles.banner}>
+              <Image
+                source={{ uri: 'https://www.linkpicture.com/q/sportscar.png' }}
+                style={styles.bannerImage}
+              />
+              <View style={styles.bannerOverlay}>
+                <Text style={styles.bannerTitle}>Book Your Next Service</Text>
+                <Text style={styles.bannerSubtitle}>
+                  Quick and easy booking for all your car needs.
+                </Text>
+                <TouchableOpacity
+                  style={styles.bookNowButton}
+                  onPress={() => navigation.navigate("BookingServiceScreen")}
+                >
+                  <Text style={styles.bookNowText}>Book Now</Text>
+                </TouchableOpacity>
+              </View>
             </View>
-          </View>
-        )
-      }
+          )
+        }
 
-      {/* ⚙️ Quick Actions */}
-      <Text style={styles.sectionTitle}>Quick Actions</Text>
-      <View style={styles.quickActions}>
-        <TouchableOpacity
-          style={styles.quickActionCard}
-          onPress={handleBookService}
+        {/* ⚙️ Quick Actions */}
+        <Text style={styles.sectionTitle}>Quick Actions</Text>
+        <View style={styles.quickActions}>
+          <TouchableOpacity
+            style={styles.quickActionCard}
+            onPress={handleBookService}
+          >
+            <Icon name="build-outline" size={24} color="#2B70F7" />
+            <Text style={styles.quickActionText}>Book a Service</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.quickActionCard}
+            onPress={() => navigation.navigate('Services', { screen: 'ServiceStatusScreen' })}
+          >
+            <Icon name="clipboard-outline" size={24} color="#2B70F7" />
+            <Text style={styles.quickActionText}>Service Status</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* 🎯 Recent Promotions (unchanged) */}
+        <Text style={styles.sectionTitle}>Recent Promotions</Text>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.promotions}
         >
-          <Icon name="build-outline" size={24} color="#2B70F7" />
-          <Text style={styles.quickActionText}>Book a Service</Text>
-        </TouchableOpacity>
+          {featuredPromotions.length === 0 ? (
+            <Text style={{ marginLeft: 20, color: "#555" }}>No promotions available</Text>
+          ) : (
+            featuredPromotions.map((promo) => (
+              <View key={promo.id} style={styles.promoCard}>
+                <TouchableOpacity
+                  onPress={() =>
+                    navigation.navigate("PromotionsScreen", { promo })
+                  }
+                >
+                  <Image
+                    source={{ uri: promo.image }}
+                    style={styles.promoImage}
+                  />
+                </TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.quickActionCard}
-          onPress={() => navigation.navigate('Services', { screen: 'ServiceStatusScreen' })}
-        >
-          <Icon name="clipboard-outline" size={24} color="#2B70F7" />
-          <Text style={styles.quickActionText}>Service Status</Text>
-        </TouchableOpacity>
-      </View>
+                <Text style={styles.promoTitle}>{promo.title}</Text>
+                <Text style={styles.promoText}>
+                  {promo.short_description || promo.description}
+                </Text>
+              </View>
+            ))
+          )}
+        </ScrollView >
 
-      {/* 🎯 Recent Promotions (unchanged) */}
-      <Text style={styles.sectionTitle}>Recent Promotions</Text>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.promotions}
-      >
-        {featuredPromotions.length === 0 ? (
-          <Text style={{ marginLeft: 20, color: "#555" }}>No promotions available</Text>
-        ) : (
-          featuredPromotions.map((promo) => (
-            <View key={promo.id} style={styles.promoCard}>
-              <TouchableOpacity
-                onPress={() =>
-                  navigation.navigate("PromotionsScreen", { promo })
-                }
-              >
-                <Image
-                  source={{ uri: promo.image }}
-                  style={styles.promoImage}
-                />
-              </TouchableOpacity>
+        {/* 🔍 Explore Section (unchanged) */}
+        < Text style={styles.sectionTitle} > Explore</Text >
+        <View style={styles.exploreGrid}>
+          <TouchableOpacity style={styles.exploreCard} onPress={() => navigation.navigate("Services")}>
+            <Icon name="car-outline" size={24} color="#2B70F7" />
+            <Text style={styles.exploreText}>Services</Text>
+          </TouchableOpacity>
 
-              <Text style={styles.promoTitle}>{promo.title}</Text>
-              <Text style={styles.promoText}>
-                {promo.short_description || promo.description}
-              </Text>
-            </View>
-          ))
-        )}
+          <TouchableOpacity style={styles.exploreCard} onPress={() => navigation.navigate("Support")}>
+            <Icon name="headset-outline" size={24} color="#2B70F7" />
+            <Text style={styles.exploreText}>Support</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.exploreCard}
+            onPress={() => navigation.navigate('OfferScreen')}
+          >
+            <Icon name="pricetag-outline" size={24} color="#2B70F7" />
+            <Text style={styles.exploreText}>Offers</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.exploreCard} onPress={() => navigation.navigate("Showroom")}>
+            <Icon name="location-outline" size={24} color="#2B70F7" />
+            <Text style={styles.exploreText}>Find Us</Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView >
-
-      {/* 🔍 Explore Section (unchanged) */}
-      < Text style={styles.sectionTitle} > Explore</Text >
-      <View style={styles.exploreGrid}>
-        <TouchableOpacity style={styles.exploreCard} onPress={() => navigation.navigate("Services")}>
-          <Icon name="car-outline" size={24} color="#2B70F7" />
-          <Text style={styles.exploreText}>Services</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.exploreCard} onPress={() => navigation.navigate("Support")}>
-          <Icon name="headset-outline" size={24} color="#2B70F7" />
-          <Text style={styles.exploreText}>Support</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.exploreCard}
-          onPress={() => navigation.navigate('OfferScreen')}
-        >
-          <Icon name="pricetag-outline" size={24} color="#2B70F7" />
-          <Text style={styles.exploreText}>Offers</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.exploreCard} onPress={() => navigation.navigate("Showroom")}>
-          <Icon name="location-outline" size={24} color="#2B70F7" />
-          <Text style={styles.exploreText}>Find Us</Text>
-        </TouchableOpacity>
-      </View>
-    </ScrollView >
-  </SafeAreaView >
-);
+    </SafeAreaView >
+  );
 }
 const styles = StyleSheet.create({
   container: {

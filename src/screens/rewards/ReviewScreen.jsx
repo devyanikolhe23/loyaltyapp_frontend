@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_BASE } from '@env';
+import Header from "../../components/Header";
 const BASE_URL = `${API_BASE}`;
 
 const ReviewScreen = ({ navigation }) => {
@@ -37,7 +38,7 @@ const ReviewScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Leave a Review</Text>
+      <Header title="Leave a Review" showBack={true} />
       <TextInput
         style={styles.input}
         placeholder="Rating (1-5)"

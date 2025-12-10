@@ -1,23 +1,22 @@
 import { Alert, DeviceEventEmitter } from "react-native";
-import { createDrawerNavigator } from "@react-navigation/drawer";
+import {
+  createDrawerNavigator,
+  DrawerContentScrollView,
+  DrawerActions,
+} from "@react-navigation/drawer";
 import React, { useState, useEffect } from "react";
-import ProfileScreen from "../screens/user/ProfileScreen";
-import ProfileStack from "./ProfileStack";
-import ServiceStack from "./ServiceStack";
-import BookingStack from "./BookingStack";
-import SupportStack from "./SupportStack";
 import BottomTabs from "./BottomTabs";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import RewardsStack from "./RewardsStack";
 import { useNavigation } from "@react-navigation/native";
-import { API_BASE } from "@env";
+import Ionicons from "react-native-vector-icons/Ionicons";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 
-const BASE_URL = `${API_BASE}`;
 const Drawer = createDrawerNavigator();
 
 export default function DrawerNavigator() {
-const navigation = useNavigation();
+  const navigation = useNavigation();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [activeItem, setActiveItem] = useState("Home");
 
   const checkLogin = async () => {
     const user = await AsyncStorage.getItem("user");
@@ -28,7 +27,6 @@ const navigation = useNavigation();
     checkLogin();
     const loginSub = DeviceEventEmitter.addListener("userLoggedIn", checkLogin);
     const logoutSub = DeviceEventEmitter.addListener("userLoggedOut", checkLogin);
-
     return () => {
       loginSub.remove();
       logoutSub.remove();
@@ -40,74 +38,178 @@ const navigation = useNavigation();
     DeviceEventEmitter.emit("userLoggedOut");
   };
 
+  const goToTab = (tabName, label) => {
+    setActiveItem(label);
+    navigation.navigate("MainTabs", { screen: tabName });
+
+  };
+  // const goToNestedScreen = (tabName, nestedScreen, label) => {
+  //   setActiveItem(label);
+  //   navigation.navigate("MainTabs", {
+  //     screen: tabName,
+  //     params: { screen: nestedScreen },
+  //   });
+
+  // };
+
   return (
     <Drawer.Navigator
-      screenOptions={{ headerShown: false, drawerActiveTintColor: "#007AFF" }}
+      screenOptions={{
+        headerShown: false,
+        drawerActiveTintColor: "#007AFF",
+        drawerStyle: {
+          backgroundColor: "#fff",
+          width: 270,
+          borderTopRightRadius: 20,
+          borderBottomRightRadius: 20,
+        },
+      }}
+      drawerContent={(props) => (
+        <DrawerContentScrollView {...props} contentContainerStyle={styles.drawerContainer}>
+          {/* 🔹 Close Icon Header */}
+          <View style={styles.headerRow}>
+            <Text style={styles.drawerTitle}>Menu</Text>
+          </View>
+
+          {/* 🔹 Menu Items */}
+          <View style={{ marginTop: 15 }}>
+            <DrawerButton
+              label="Home"
+              icon="home-outline"
+              active={activeItem === "Home"}
+              onPress={() => goToTab("Home", "Home")}
+            />
+            <DrawerButton
+              label="Profile"
+              icon="person-outline"
+              active={activeItem === "Profile"}
+              onPress={() => goToTab("Profile", "Profile")}
+            />
+            {/* <DrawerButton
+              label="Coupons"
+              icon="ticket-outline"
+              active={activeItem === "Coupons"}
+              onPress={() => goToNestedScreen("Profile", "MyCouponsScreen", "Coupons")}
+            /> */}
+            <DrawerButton
+              label="Support"
+              icon="help-circle-outline"
+              active={activeItem === "Support"}
+              onPress={() => goToTab("Support", "Support")}
+            />
+          </View>
+
+          {/* Divider */}
+          <View style={styles.divider} />
+
+          {/* 🔹 Login/Logout */}
+          {!isLoggedIn ? (
+            <DrawerButton
+              label="Login"
+              icon="log-in-outline"
+              active={false}
+              onPress={() => {
+                DeviceEventEmitter.emit("showAuthStack");
+
+              }}
+            />
+          ) : (
+            <DrawerButton
+              label="Logout"
+              icon="log-out-outline"
+              color="#d9534f"
+              active={false}
+              onPress={() => {
+                handleLogout();
+
+              }}
+            />
+          )}
+        </DrawerContentScrollView>
+      )}
     >
-      {/* Always visible */}
-      <Drawer.Screen name="Home" component={BottomTabs} />
-      <Drawer.Screen name="Profile" component={ProfileStack} options={{ drawerLabel: "Profile" }} />
-      <Drawer.Screen name="Services" component={ServiceStack} />
-      <Drawer.Screen name="Support" component={SupportStack} />
-      <Drawer.Screen name="Coupons" component={RewardsStack} />
-
-      {/* After login */}
-      {isLoggedIn && (
-        <>
-          {/* <Drawer.Screen name="Profile" component={ProfileScreen} /> */}
-          <Drawer.Screen name="Bookings" component={BookingStack} />
-        </>
-      )}
-
-      {/* Guest → Login */}
-      {!isLoggedIn && (
-        <Drawer.Screen
-          name="Login"
-          component={() => null}
-          options={{ drawerLabel: "Login" }}
-          listeners={{
-            drawerItemPress: (e) => {
-              e.preventDefault();
-              // Tell RootNavigator to render AuthStack
-              DeviceEventEmitter.emit("showAuthStack");
-            },
-          }}
-        />
-      )}
-
-      {/* Logged-in → Logout */}
-      {isLoggedIn && (
-        <Drawer.Screen
-          name="Logout"
-          component={() => null}
-          options={{ drawerLabel: "Logout" }}
-          listeners={{
-            drawerItemPress: (e) => {
-              e.preventDefault();
-              handleLogout();
-            },
-          }}
-        />
-      )}
+      {/* Hidden container for bottom tabs */}
+      <Drawer.Screen
+        name="MainTabs"
+        component={BottomTabs}
+        options={{
+          drawerLabel: "Hidden",
+          drawerItemStyle: { display: "none" },
+        }}
+      />
     </Drawer.Navigator>
   );
 }
 
+/* 🔹 Drawer Button Component (handles highlight) */
+const DrawerButton = ({ label, icon, onPress, active, color = "#007AFF" }) => (
+  <TouchableOpacity
+    style={[
+      styles.menuItem,
+      active && { backgroundColor: "#007AFF20", borderRadius: 10 },
+    ]}
+    onPress={onPress}
+  >
+    <Ionicons name={icon} size={22} color={active ? "#007AFF" : color} />
+    <Text
+      style={[
+        styles.menuText,
+        active ? { color: "#007AFF", fontWeight: "700" } : { color: "#333" },
+      ]}
+    >
+      {label}
+    </Text>
+  </TouchableOpacity>
+);
 
+const styles = StyleSheet.create({
+  drawerContainer: {
+    flex: 1,
+    backgroundColor: "#fff",
+    paddingHorizontal: 15,
+    paddingTop: 20,
+  },
+  headerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 5,
+  },
+  drawerTitle: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#007AFF",
+  },
+  menuItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 12,
+    paddingHorizontal: 10,
+    marginVertical: 4,
+  },
+  menuText: {
+    marginLeft: 16,
+    fontSize: 15,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: "#ddd",
+    marginVertical: 15,
+  },
+});
 
-
-// import { Alert, DeviceEventEmitter } from 'react-native';
-// import { createDrawerNavigator } from '@react-navigation/drawer';
-// import React, { useState, useEffect } from 'react';
-// import ProfileScreen from '../screens/user/ProfileScreen';
-// import ServicesStack from './ServiceStack';
-// import BookingStack from './BookingStack';
-// import SupportStack from './SupportStack';
-// import BottomTabs from './BottomTabs';
-// import AsyncStorage from '@react-native-async-storage/async-storage';
-// import axios from 'axios';
-// import { useNavigation } from '@react-navigation/native';
-// import RewardsStack from './RewardsStack';
+// import { Alert, DeviceEventEmitter } from "react-native";
+// import { createDrawerNavigator } from "@react-navigation/drawer";
+// import React, { useState, useEffect } from "react";
+// import ProfileScreen from "../screens/user/ProfileScreen";
+// import ProfileStack from "./ProfileStack";
+// import ServiceStack from "./ServiceStack";
+// import BookingStack from "./BookingStack";
+// import SupportStack from "./SupportStack";
+// import BottomTabs from "./BottomTabs";
+// import AsyncStorage from "@react-native-async-storage/async-storage";
+// import RewardsStack from "./RewardsStack";
+// import { useNavigation, DrawerActions } from "@react-navigation/native";
 
 // const Drawer = createDrawerNavigator();
 
@@ -115,21 +217,15 @@ const navigation = useNavigation();
 //   const navigation = useNavigation();
 //   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-//   // Check login status (user OR guest)
 //   const checkLogin = async () => {
 //     const user = await AsyncStorage.getItem("user");
-//     const guest = await AsyncStorage.getItem("guest");
-
-//     setIsLoggedIn(!!user);       // logged in only if user exists
+//     setIsLoggedIn(!!user);
 //   };
 
 //   useEffect(() => {
 //     checkLogin();
-
 //     const loginSub = DeviceEventEmitter.addListener("userLoggedIn", checkLogin);
-//     const logoutSub = DeviceEventEmitter.addListener("userLoggedOut", () => {
-//       setIsLoggedIn(false);
-//     });
+//     const logoutSub = DeviceEventEmitter.addListener("userLoggedOut", checkLogin);
 
 //     return () => {
 //       loginSub.remove();
@@ -137,72 +233,76 @@ const navigation = useNavigation();
 //     };
 //   }, []);
 
-//   // ---------------------------
-//   // LOGOUT FUNCTION
-//   // ---------------------------
 //   const handleLogout = async () => {
-//     Alert.alert("Logout", "Are you sure you want to logout?", [
-//       { text: "Cancel", style: "cancel" },
-//       {
-//         text: "Logout",
-//         onPress: async () => {
-//           try {
-//             const accessToken = await AsyncStorage.getItem("access");
-//             const refreshToken = await AsyncStorage.getItem("refresh");
-
-//             if (accessToken && refreshToken) {
-//               await axios.post(
-//                 "http://192.168.1.15:8000/api/logout/",
-//                 { refresh: refreshToken },
-//                 { headers: { Authorization: `Bearer ${accessToken}` } }
-//               );
-//             }
-
-//             await AsyncStorage.multiRemove(["user", "access", "refresh"]);
-//             DeviceEventEmitter.emit("userLoggedOut");
-
-//             navigation.reset({
-//               index: 0,
-//               routes: [{ name: "AuthStack", params: { screen: "Login" } }],
-//             });
-
-//           } catch (err) {
-//             await AsyncStorage.multiRemove(["user", "access", "refresh"]);
-//             DeviceEventEmitter.emit("userLoggedOut");
-
-//             navigation.reset({
-//               index: 0,
-//               routes: [{ name: "AuthStack", params: { screen: "Login" } }],
-//             });
-//           }
-//         },
-//       },
-//     ]);
+//     await AsyncStorage.multiRemove(["user", "access", "refresh", "guest"]);
+//     DeviceEventEmitter.emit("userLoggedOut");
 //   };
 
+//   const goToTab = (tabName) => {
+//     navigation.navigate("MainTabs", {
+//       screen: tabName,
+//       params: {}, // optional
+//     });
+//     navigation.dispatch(DrawerActions.closeDrawer());
+//   };
 //   return (
 //     <Drawer.Navigator
-//       screenOptions={{
-//         headerShown: false,
-//         drawerActiveTintColor: '#007AFF',
-//         drawerInactiveTintColor: '#333',
-//       }}
+//       screenOptions={{ headerShown: false, drawerActiveTintColor: "#007AFF" }}
 //     >
-//       {/* Always Visible */}
-//       <Drawer.Screen name="Home" component={BottomTabs} />
-//       <Drawer.Screen name="Services" component={ServicesStack} />
-//       <Drawer.Screen name="Support" component={SupportStack} />
-//       <Drawer.Screen name="Coupons" component={RewardsStack} />
-
-//       {/* Visible only after login */}
+//       {/* Always visible */}
+//       <Drawer.Screen
+//         name="MainTabs"
+//         component={BottomTabs}
+//         options={{
+//           drawerLabel: "Hidden",
+//           drawerItemStyle: { display: "none" }, // 👈 hides from sidebar
+//         }}
+//       />
+//       {/* ✅ Home Drawer item */}
+//       <Drawer.Screen
+//         name="HomePage"
+//         component={() => null}
+//         options={{ drawerLabel: "Home" }}
+//         listeners={{
+//           drawerItemPress: (e) => {
+//             e.preventDefault();
+//             goToTab("Home"); // open the Home tab
+//           },
+//         }}
+//       />
+//       <Drawer.Screen
+//         name="Profile"
+//         component={() => null}
+//         options={{ drawerLabel: "Profile" }}
+//         listeners={{
+//           drawerItemPress: (e) => {
+//             e.preventDefault();
+//             goToTab("Profile");
+//           },
+//         }}
+//       />
+//       {/* <Drawer.Screen name="Services" component={ServiceStack} />
+//       <Drawer.Screen name="Support" component={SupportStack} /> */}
+//       <Drawer.Screen
+//         name="Coupons"
+//         component={() => null}
+//         options={{ drawerLabel: "Coupons" }}
+//         listeners={{
+//           drawerItemPress: (e) => {
+//             e.preventDefault();
+//             goToTab("MyCouponsScreen");
+//           },
+//         }}
+//       />
+//       {/* After login */}
 //       {isLoggedIn && (
 //         <>
-//           <Drawer.Screen name="Profile" component={ProfileScreen} />
-//           <Drawer.Screen name="Bookings" component={BookingStack} />
+//           {/* <Drawer.Screen name="Profile" component={ProfileScreen} /> */}
+//           {/* <Drawer.Screen name="Bookings" component={BookingStack} /> */}
 //         </>
 //       )}
 
-//       {/* Show LOGIN when NOT logged in (guest mode) */}
+//       {/* Guest → Login */}
 //       {!isLoggedIn && (
 //         <Drawer.Screen
 //           name="Login"
@@ -211,13 +311,15 @@ const navigation = useNavigation();
 //           listeners={{
 //             drawerItemPress: (e) => {
 //               e.preventDefault();
-//               navigation.navigate("AuthStack", { screen: "Login" });
+//               // Tell RootNavigator to render AuthStack
+//               DeviceEventEmitter.emit("showAuthStack");
+//               navigation.dispatch(DrawerActions.closeDrawer());
 //             },
 //           }}
 //         />
 //       )}
 
-//       {/* Show LOGOUT when logged in */}
+//       {/* Logged-in → Logout */}
 //       {isLoggedIn && (
 //         <Drawer.Screen
 //           name="Logout"
@@ -227,6 +329,7 @@ const navigation = useNavigation();
 //             drawerItemPress: (e) => {
 //               e.preventDefault();
 //               handleLogout();
+//               navigation.dispatch(DrawerActions.closeDrawer());
 //             },
 //           }}
 //         />
@@ -234,3 +337,7 @@ const navigation = useNavigation();
 //     </Drawer.Navigator>
 //   );
 // }
+
+
+
+

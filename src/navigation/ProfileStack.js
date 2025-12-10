@@ -13,6 +13,9 @@ import RewardsStack from "./RewardsStack";
 import BookingServiceScreen from "../screens/booking/BookingServiceScreen";
 import ReviewScreen from "../screens/rewards/ReviewScreen";
 import MyCouponsScreen from "../screens/rewards/MyCouponsScreen";
+import CompletedServicesList from "../screens/CompletedServicesList";
+import FeedbackForm from "../screens/user/FeedbackandratingsScreen";
+import NotificationSettingsScreen from "../screens/user/NotificationsScreen";
 const Stack = createNativeStackNavigator();
 
 export default function ProfileStack() {
@@ -36,6 +39,13 @@ export default function ProfileStack() {
       <Stack.Screen name="BookingServiceScreen" component={BookingServiceScreen} />
       <Stack.Screen name="ReviewScreen" component={ReviewScreen} />
       <Stack.Screen name="MyCouponsScreen" component={MyCouponsScreen} />
+      <Stack.Screen name="CompletedServicesList" component={CompletedServicesList} />
+      <Stack.Screen name="FeedbackForm" component={FeedbackForm} />
+      <Stack.Screen
+              name="NotificationSettingsScreen"
+              component={NotificationSettingsScreen}
+              options={{ headerShown: false }}
+            />
     </Stack.Navigator>
   );
 }

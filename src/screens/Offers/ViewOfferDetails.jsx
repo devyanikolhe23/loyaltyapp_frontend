@@ -13,6 +13,7 @@ import { useRoute, useNavigation, useFocusEffect } from "@react-navigation/nativ
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_BASE } from '@env';
+import Header from "../../components/Header";
 const BASE_URL = `${API_BASE}`;
 const { width } = Dimensions.get("window");
 
@@ -110,112 +111,111 @@ export default function ViewOfferDetails() {
 
 
     return (
-        <ScrollView contentContainerStyle={styles.container}>
-            {offer.image && (
-                <Image
-                    source={{ uri: offer.image }}
-                    style={styles.image}
-                />
-            )}
+        <View style={styles.container}>
+            <Header title="Offer Details" showBack={true} />
 
-            <Text style={styles.title}>{offer.title}</Text>
-            <Text style={styles.description}>{offer.description}</Text>
+            <ScrollView contentContainerStyle={styles.scrollContent}>
+                {offer.image && (
+                    <Image
+                        source={{ uri: offer.image }}
+                        style={styles.image}
+                    />
+                )}
 
-            {offer.discount_percentage && (
-                <Text style={styles.discount}>
-                    Discount: {offer.discount_percentage}%
-                </Text>
-            )}
+                <Text style={styles.title}>{offer.title}</Text>
+                <Text style={styles.description}>{offer.description}</Text>
 
-            {/* -------------------- VALIDITY + TIMER -------------------- */}
-            <View style={styles.timerBox}>
-                <Text style={styles.validLabel}>Valid From:</Text>
-                <Text style={styles.validValue}>
-                    {new Date(offer.valid_from).toLocaleDateString()}
-                </Text>
+                {offer.discount_percentage && (
+                    <Text style={styles.discount}>
+                        Discount: {offer.discount_percentage}%
+                    </Text>
+                )}
 
-                <Text style={styles.validLabel}>Valid Until:</Text>
-                <Text style={styles.validValue}>
-                    {new Date(offer.valid_to).toLocaleDateString()}
-                </Text>
+                <View style={styles.timerBox}>
+                    <Text style={styles.validLabel}>Valid From:</Text>
+                    <Text style={styles.validValue}>
+                        {new Date(offer.valid_from).toLocaleDateString()}
+                    </Text>
 
-                <Text style={styles.countdownLabel}>Time Left:</Text>
-                <Text style={styles.countdown}>{countdown}</Text>
-            </View>
+                    <Text style={styles.validLabel}>Valid Until:</Text>
+                    <Text style={styles.validValue}>
+                        {new Date(offer.valid_to).toLocaleDateString()}
+                    </Text>
 
-            {/* -------------------- SERVICES -------------------- */}
-            {services.length > 0 && (
-                <View style={styles.servicesContainer}>
-                    <Text style={styles.servicesTitle}>Services Included:</Text>
-                    {services.map((service) => (
-                        <Text key={service.id} style={styles.serviceItem}>
-                            • {service.title}
-                        </Text>
-                    ))}
+                    <Text style={styles.countdownLabel}>Time Left:</Text>
+                    <Text style={styles.countdown}>{countdown}</Text>
                 </View>
-            )}
 
-            {/* -------------------- BOOK NOW -------------------- */}
-            <TouchableOpacity style={styles.bookNow} onPress={handleBookNow}>
-                <Text style={styles.bookNowText}>Book Now</Text>
-            </TouchableOpacity>
-        </ScrollView>
+                {services.length > 0 && (
+                    <View style={styles.servicesContainer}>
+                        <Text style={styles.servicesTitle}>Services Included:</Text>
+                        {services.map((service) => (
+                            <Text key={service.id} style={styles.serviceItem}>
+                                • {service.title}
+                            </Text>
+                        ))}
+                    </View>
+                )}
 
-
+                <TouchableOpacity style={styles.bookNow} onPress={handleBookNow}>
+                    <Text style={styles.bookNowText}>Book Now</Text>
+                </TouchableOpacity>
+            </ScrollView>
+        </View>
     );
 }
-
 // ----------------------------------------------------
 // STYLES
 // ----------------------------------------------------
 const styles = StyleSheet.create({
-    container: { padding: 16, backgroundColor: "#fff" },
-
-    image: {
-        width: width - 32,
-        height: 200,
-        borderRadius: 16,
-        marginBottom: 16,
-    },
-
-    title: { fontSize: 24, fontWeight: "bold", marginBottom: 12 },
-    description: { fontSize: 16, color: "#555", marginBottom: 12 },
-
-    discount: {
-        fontSize: 16,
-        fontWeight: "bold",
-        color: "#1976D2",
-        marginBottom: 12,
-    },
-
-    // TIMER BOX STYLES
-    timerBox: {
-        backgroundColor: "#F3F6FF",
-        padding: 14,
-        borderRadius: 12,
-        marginBottom: 20,
-    },
-    validLabel: { fontSize: 14, color: "#555" },
-    validValue: { fontSize: 16, fontWeight: "bold", marginBottom: 8 },
-
-    countdownLabel: { fontSize: 14, color: "#444", marginTop: 8 },
-    countdown: {
-        fontSize: 18,
-        fontWeight: "bold",
-        color: "#D9534F",
-        marginTop: 4,
-    },
-
-    servicesContainer: { marginTop: 16, marginBottom: 20 },
-    servicesTitle: { fontSize: 18, fontWeight: "bold", marginBottom: 8 },
-    serviceItem: { fontSize: 16, marginLeft: 8, marginBottom: 4 },
-
-    bookNow: {
-        backgroundColor: "#1976D2",
-        borderRadius: 8,
-        alignItems: "center",
-        padding: 15,
-        marginTop: 20,
-    },
-    bookNowText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
+  container: {
+    flex: 1,
+    backgroundColor: "#fff",
+  },
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingBottom: 40,
+    paddingTop: 10, // optional small space below header
+  },
+  image: {
+    width: width - 32,
+    height: 200,
+    borderRadius: 16,
+    marginBottom: 16,
+    alignSelf: "center",
+  },
+  title: { fontSize: 24, fontWeight: "bold", marginBottom: 12 },
+  description: { fontSize: 16, color: "#555", marginBottom: 12 },
+  discount: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#1976D2",
+    marginBottom: 12,
+  },
+  timerBox: {
+    backgroundColor: "#F3F6FF",
+    padding: 14,
+    borderRadius: 12,
+    marginBottom: 20,
+  },
+  validLabel: { fontSize: 14, color: "#555" },
+  validValue: { fontSize: 16, fontWeight: "bold", marginBottom: 8 },
+  countdownLabel: { fontSize: 14, color: "#444", marginTop: 8 },
+  countdown: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#D9534F",
+    marginTop: 4,
+  },
+  servicesContainer: { marginTop: 16, marginBottom: 20 },
+  servicesTitle: { fontSize: 18, fontWeight: "bold", marginBottom: 8 },
+  serviceItem: { fontSize: 16, marginLeft: 8, marginBottom: 4 },
+  bookNow: {
+    backgroundColor: "#1976D2",
+    borderRadius: 8,
+    alignItems: "center",
+    padding: 15,
+    marginTop: 20,
+  },
+  bookNowText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
 });

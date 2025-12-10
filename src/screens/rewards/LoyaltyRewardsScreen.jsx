@@ -183,7 +183,7 @@ const LoyaltyRewardsScreen = ({ navigation }) => {
           <Icon name="arrow-left" size={24} color="#000" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Loyalty Rewards</Text>
-        <Icon name="dots-vertical" size={24} color="#000" />
+           
       </View>
 
       {/* Points */}
@@ -243,7 +243,6 @@ const LoyaltyRewardsScreen = ({ navigation }) => {
           </View>
         ))
       )}
-
       <Text style={styles.sectionTitle}>How to Earn Points</Text>
       {(!earnRules || earnRules.length === 0) ? (
         <Text style={{ color: "#666", marginBottom: 12 }}>No earning rules available.</Text>
@@ -253,14 +252,13 @@ const LoyaltyRewardsScreen = ({ navigation }) => {
             key={rule.id}
             style={styles.earnCard}
             onPress={() => {
-              // Navigate to BookingServiceScreen directly
               const title = rule.title?.toLowerCase() || "";
 
               if (title.includes("review")) {
-                // If admin added "Leave a Review" rule
-                navigation.navigate("ReviewScreen");
+                // ✅ If admin added "Leave a Review" rule, go to completed services
+                navigation.navigate("CompletedServicesList");
               } else {
-                // For all other earning rules
+                // ✅ For all other earning rules
                 navigation.navigate("BookingServiceScreen", {
                   earningRuleId: rule.id,
                   rewardType: "earning_rule",
@@ -278,8 +276,8 @@ const LoyaltyRewardsScreen = ({ navigation }) => {
             <Text style={{ fontWeight: "700" }}>+{rule.points}</Text>
           </TouchableOpacity>
         ))
-
       )}
+
 
     </ScrollView>
   );
@@ -290,7 +288,7 @@ export default LoyaltyRewardsScreen;
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff", paddingHorizontal: 16 },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 12 },
-  headerTitle: { fontSize: 18, fontWeight: "600" },
+  headerTitle: { fontSize: 18, fontWeight: "600",width: '90%', textAlign: 'center' },
   profileSection: { alignItems: "center", marginVertical: 20 },
   profileImage: { width: 90, height: 90, borderRadius: 45, marginBottom: 10 },
   points: { fontSize: 28, fontWeight: "700" },

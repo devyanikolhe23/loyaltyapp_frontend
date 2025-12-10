@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import {
   View,
   Text,
@@ -19,15 +19,17 @@ import FontAwesome5 from "react-native-vector-icons/FontAwesome5";
 import Entypo from "react-native-vector-icons/Entypo";
 import ProfileImagePicker from "../../components/profile/ProfileImagePicker";
 import { Picker } from "@react-native-picker/picker";
-import useAppTranslation from "../../hooks/useAppTranslation"; // ✅ custom translation hook
+import useAppTranslation from "../../hooks/useAppTranslation";
+import { NotificationContext } from "../../context/NotificationContext";
 import { API_BASE } from '@env';
 const BASE_URL = `${API_BASE}`;
 
 
 const ProfileScreen = ({ navigation }) => {
-  const { t } = useAppTranslation(); // ✅ translation hook
+  const { t } = useAppTranslation();
 
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  // Use global notification context so changes reflect immediately across app
+  const { notificationsEnabled, toggleNotifications } = useContext(NotificationContext);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [profile, setProfile] = useState({
@@ -47,12 +49,13 @@ const ProfileScreen = ({ navigation }) => {
         const access = await AsyncStorage.getItem("access");
         const storedUser = await AsyncStorage.getItem("user");
 
+        // 🟡 If no logged-in user → Guest Mode
         if (!storedUser || !access) {
           console.log("⚠️ No user logged in — showing Guest profile");
           setProfile({
             name: "Guest User",
-            membership: "Member",
-            joined: "2025",
+            membership: "Visitor",
+            joined: null, // no join date for guest
           });
           setLoading(false);
           return;
@@ -63,7 +66,21 @@ const ProfileScreen = ({ navigation }) => {
           headers: { Authorization: `Bearer ${access}` },
         });
 
-        setProfile(response.data);
+        const userData = response.data;
+        setProfile({
+          id: userData.id,
+          username: userData.username,
+          email: userData.email,
+          phone_number: userData.phone_number,
+          address: userData.customer_profile?.address || "",
+          membership: "Member",
+          joined: userData.customer_profile?.joined_at
+            ? new Date(userData.customer_profile.joined_at).toLocaleDateString()
+            : null, // 🟢 Only set if available
+          image: userData.profile_image || "",
+        });
+       
+
       } catch (error) {
         console.error("Error fetching profile:", error);
         Alert.alert(t("error"), t("unable_load_profile"));
@@ -74,6 +91,7 @@ const ProfileScreen = ({ navigation }) => {
 
     fetchProfile();
   }, []);
+
 
   // ✅ Update profile
   const handleSaveProfile = async () => {
@@ -92,6 +110,31 @@ const ProfileScreen = ({ navigation }) => {
       Alert.alert(t("error"), t("update_failed"));
     } finally {
       setLoading(false);
+    }
+  };
+  // Handler invoked when user toggles notifications in Profile
+  const handleToggleNotifications = async (value) => {
+    // update context (also persists to AsyncStorage from provider)
+    try {
+      toggleNotifications(value);
+    } catch (e) {
+      console.warn("Context toggle failed:", e);
+    }
+
+    // Also inform backend about preference change
+    try {
+      const token = await AsyncStorage.getItem("access");
+      if (!token) return;
+
+      await axios.put(
+        `${BASE_URL}/api/users/me/`,
+        { customer_profile: { notifications_enabled: value } },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      console.log("✅ Notifications toggled (backend) :", value);
+    } catch (error) {
+      console.error("❌ Toggle error:", error.response?.data || error.message);
     }
   };
 
@@ -170,7 +213,7 @@ const ProfileScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <Header title={t("profile")} showBack={false} />
+      <Header title={t("Profile")} showBack={false} />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -189,21 +232,24 @@ const ProfileScreen = ({ navigation }) => {
             }}
             onEditPress={handleEditProfileImage}
           />
-          <Text style={styles.name}>{profile.username || t("guest_user")}</Text>
+          <Text style={styles.name}>{profile.username || t("Guest User")}</Text>
           <View style={styles.memberTag}>
             <Text style={styles.memberText}>
               {profile.membership || t("member")}
             </Text>
           </View>
-          <Text style={styles.joinedText}>
-            {t("joined")} {profile.joined || "2025"}
-          </Text>
+          {profile.joined && (
+            <Text style={styles.joinedText}>
+              {t("joined")} {profile.joined}
+            </Text>
+          )}
+
         </View>
 
         {/* 🔹 Account Section */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>{t("account")}</Text>
+            <Text style={styles.sectionTitle}>{t("Account")}</Text>
             <TouchableOpacity onPress={() => setEditing(!editing)}>
               <MaterialIcon
                 name={editing ? "close" : "edit"}
@@ -284,21 +330,21 @@ const ProfileScreen = ({ navigation }) => {
               style={styles.saveButton}
               onPress={handleSaveProfile}
             >
-              <Text style={styles.saveButtonText}>{t("save_changes")}</Text>
+              <Text style={styles.saveButtonText}>{t("Save Changes")}</Text>
             </TouchableOpacity>
           )}
         </View>
 
         {/* 🔹 Preferences */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t("preferences")}</Text>
+          <Text style={styles.sectionTitle}>{t("Preferences")}</Text>
 
           <View style={styles.item}>
             <Ionicons name="notifications-outline" size={20} color="#444" />
-            <Text style={styles.itemText}>{t("notifications")}</Text>
+            <Text style={styles.itemText}>{t("Notifications")}</Text>
             <Switch
               value={notificationsEnabled}
-              onValueChange={setNotificationsEnabled}
+              onValueChange={handleToggleNotifications}
               trackColor={{ false: "#ccc", true: "#007bff" }}
               thumbColor="#fff"
             />
@@ -314,7 +360,7 @@ const ProfileScreen = ({ navigation }) => {
             onPress={() => navigation.navigate("ServiceHistoryScreen")}
           >
             <FontAwesome5 name="history" size={18} color="#444" />
-            <Text style={styles.itemText}>{t("servicehistory")}</Text>
+            <Text style={styles.itemText}>{("ServiceHistory")}</Text>
             <Entypo name="chevron-right" size={20} color="#888" />
           </TouchableOpacity>
 
@@ -323,7 +369,7 @@ const ProfileScreen = ({ navigation }) => {
             onPress={() => navigation.navigate('LoyaltyRewardsScreen')}
           >
             <FontAwesome5 name="medal" size={18} color="#444" />
-            <Text style={styles.itemText}>{t("loyaltyrewards")}</Text>
+            <Text style={styles.itemText}>{t("LoyaltyRewards")}</Text>
             <Entypo name="chevron-right" size={20} color="#888" />
           </TouchableOpacity>
 
@@ -332,7 +378,7 @@ const ProfileScreen = ({ navigation }) => {
             onPress={() => navigation.navigate('ReferFriendScreen')}
           >
             <Ionicons name="person-add-outline" size={20} color="#444" />
-            <Text style={styles.itemText}>{t("referfriend")}</Text>
+            <Text style={styles.itemText}>{t("ReferFriend")}</Text>
             <Entypo name="chevron-right" size={20} color="#888" />
           </TouchableOpacity>
 
@@ -342,6 +388,7 @@ const ProfileScreen = ({ navigation }) => {
           >
             <Ionicons name="car-outline" size={20} color="#444" />
             <Text style={styles.itemText}>My Vehicles</Text>
+            <Entypo name="chevron-right" size={20} color="#888" />
           </TouchableOpacity>
 
           <TouchableOpacity

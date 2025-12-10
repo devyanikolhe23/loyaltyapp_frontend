@@ -11,6 +11,7 @@ import Ionicons from "react-native-vector-icons/Ionicons";
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_BASE } from '@env';
+import Header from "../../components/Header";
 const BASE_URL = `${API_BASE}`;
 
 const statusSteps = [
@@ -169,25 +170,19 @@ const ServiceStatusScreen = ({ navigation }) => {
 
 return (
   <View style={styles.container}>
-    {/* Header */}
-    <View style={styles.header}>
-      <TouchableOpacity onPress={() => navigation.goBack()}>
-        <Ionicons name="arrow-back" size={24} color="#000" />
-      </TouchableOpacity>
-      <Text style={styles.headerTitle}>Service Status</Text>
-      <Ionicons name="notifications-outline" size={22} color="#000" />
-    </View>
-
-    {loading ? (
-      <ActivityIndicator size="large" color="#007AFF" />
-    ) : (
-      <FlatList
-        data={bookings}
-        keyExtractor={(item) => item.id.toString()}
-        renderItem={renderBooking}
-        contentContainerStyle={{ paddingBottom: 20 }}
-      />
-    )}
+   <Header title="Service Status" showBack={true} />
+    <View style={styles.content}>
+      {loading ? (
+        <ActivityIndicator size="large" color="#007AFF" />
+      ) : (
+        <FlatList
+          data={bookings}
+          keyExtractor={(item) => item.id.toString()}
+          renderItem={renderBooking}
+          contentContainerStyle={{ paddingBottom: 20 }}
+        />
+      )}
+  </View>
   </View>
 );
 };
@@ -195,7 +190,8 @@ return (
 export default ServiceStatusScreen;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FBFC", padding: 16 },
+  container: { flex: 1, backgroundColor: "#F9FBFC"},
+  content: { flex: 1, paddingHorizontal: 16, paddingTop: 10 }, 
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 20 },
   headerTitle: { fontSize: 20, fontWeight: "700", color: "#000" },
   card: { backgroundColor: "#fff", borderRadius: 16, padding: 16, marginVertical: 8, elevation: 2 },
