@@ -11,7 +11,7 @@ import BookingConfirmationScreen from '../screens/bookingconfirmation/BookingCon
 import RewardsStack from './RewardsStack';
 import AuthStack from './AuthStack';
 import OfferStack from './OfferStack';
-
+import ShowroomsScreen from '../screens/showroom/ShowroomsScreen';
 import ServiceStatusScreen from "../screens/services/ServiceStatusScreen";
 import ProfileStack from './ProfileStack';
 const Stack = createStackNavigator();
@@ -55,6 +55,11 @@ export default function HomeStackNavigator() {
       <Stack.Screen name="AuthStack" component={AuthStack}/>
       <Stack.Screen name="OfferStack" component={OfferStack}/>
       <Stack.Screen name="ProfileStack" component={ProfileStack} />
+      <Stack.Screen
+        name="ShowroomsScreen"
+        component={ShowroomsScreen}
+        options={{ headerShown: false }}
+      />
 
     </Stack.Navigator>
   );

@@ -48,21 +48,39 @@ const ProfileScreen = ({ navigation }) => {
       try {
         const access = await AsyncStorage.getItem("access");
         const storedUser = await AsyncStorage.getItem("user");
+        const isGuest = await AsyncStorage.getItem("guest");
 
-        // 🟡 If no logged-in user → Guest Mode
-        if (!storedUser || !access) {
-          console.log("⚠️ No user logged in — showing Guest profile");
+        console.log("🔍 Debug Info:");
+        console.log("access:", access);
+        console.log("storedUser:", storedUser);
+        console.log("isGuest:", isGuest);
+
+        if (isGuest === "true") {
+          console.log("👤 Guest mode active — skipping API call");
           setProfile({
-            name: "Guest User",
+            username: "Guest User",
             membership: "Visitor",
-            joined: null, // no join date for guest
+            joined: null,
+            image: "",
           });
           setLoading(false);
           return;
         }
 
-        const user = JSON.parse(storedUser);
-        const response = await axios.get(`${BASE_URL}/api/users/${user.id}/`, {
+        // 🟠 No token or user — treat as guest
+        if (!access || !storedUser) {
+          console.log("⚠️ Missing login info — skipping API call");
+          setProfile({
+            username: "Guest User",
+            membership: "Visitor",
+            joined: null,
+            image: "",
+          });
+          setLoading(false);
+          return;
+        }
+        // const user = JSON.parse(storedUser);
+        const response = await axios.get(`${BASE_URL}/api/users/me/`, {
           headers: { Authorization: `Bearer ${access}` },
         });
 
@@ -73,17 +91,17 @@ const ProfileScreen = ({ navigation }) => {
           email: userData.email,
           phone_number: userData.phone_number,
           address: userData.customer_profile?.address || "",
-          membership: "Member",
+          membership: userData.membership_tier || "Visitor",
           joined: userData.customer_profile?.joined_at
             ? new Date(userData.customer_profile.joined_at).toLocaleDateString()
             : null, // 🟢 Only set if available
           image: userData.profile_image || "",
         });
-       
+
 
       } catch (error) {
         console.error("Error fetching profile:", error);
-        Alert.alert(t("error"), t("unable_load_profile"));
+        // Alert.alert(t("error"), t("unable_load_profile"));
       } finally {
         setLoading(false);
       }
@@ -98,7 +116,7 @@ const ProfileScreen = ({ navigation }) => {
     try {
       setLoading(true);
       const access = await AsyncStorage.getItem("access");
-      await axios.put(`${BASE_URL}/users/me/`, profile, {
+      await axios.put(`${BASE_URL}/api/users/me/`, profile, {
         headers: { Authorization: `Bearer ${access}` },
       });
 
@@ -399,6 +417,16 @@ const ProfileScreen = ({ navigation }) => {
             <Text style={styles.itemText}>{("My Coupons")}</Text>
             <Entypo name="chevron-right" size={20} color="#888" />
           </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.item}
+            onPress={() => navigation.navigate("MembershipScreen")}
+          >
+            <Ionicons name="medal-outline" size={20} color="#444" />
+            <Text style={styles.itemText}>Memberships</Text>
+            <Entypo name="chevron-right" size={20} color="#888" />
+          </TouchableOpacity>
+
 
         </View>
       </ScrollView>

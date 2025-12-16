@@ -25,6 +25,12 @@ const OfferCard = ({ offer }) => {
         source={{ uri: offer.image_url || "https://via.placeholder.com/150" }}
         style={styles.offerImage}
       />
+      {/* 🏅 MEMBERS ONLY TAG */}
+      {offer.eligible_memberships?.length > 0 && (
+        <View style={styles.memberOnlyTag}>
+          <Text style={styles.memberOnlyText}>MEMBERS ONLY</Text>
+        </View>
+      )}
       <View style={styles.offerDetails}>
         <Text style={styles.offerTitle}>{offer.title}</Text>
         {offer.description && (
@@ -39,6 +45,9 @@ const OfferCard = ({ offer }) => {
           {offer.valid_from ? new Date(offer.valid_from).toLocaleDateString() : ""} -{" "}
           {offer.valid_to ? new Date(offer.valid_to).toLocaleDateString() : ""}
         </Text>
+
+
+
 
         {/* View Offer Button */}
         <TouchableOpacity
@@ -200,6 +209,29 @@ const styles = StyleSheet.create({
     marginTop: 40,
     fontSize: 16,
   },
+ memberOnlyTag: {
+  position: "absolute",
+  top: 10,
+  right: 10,
+  backgroundColor: "#FFD700", // Gold color
+  paddingHorizontal: 8,
+  paddingVertical: 4,
+  borderRadius: 6,
+  zIndex: 2,
+  shadowColor: "#000",
+  shadowOpacity: 0.15,
+  shadowOffset: { width: 0, height: 2 },
+  shadowRadius: 3,
+  elevation: 2,
+},
+memberOnlyText: {
+  color: "#000",
+  fontWeight: "700",
+  fontSize: 11,
+  textTransform: "uppercase",
+  letterSpacing: 0.5,
+},
+
 });
 
 

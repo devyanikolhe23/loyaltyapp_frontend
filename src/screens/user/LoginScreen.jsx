@@ -45,7 +45,7 @@ const LoginScreen = ({ navigation }) => {
       await AsyncStorage.setItem("access", access);
       await AsyncStorage.setItem("refresh", refresh);
       await AsyncStorage.setItem("user", JSON.stringify(user));
-      await AsyncStorage.removeItem("guest"); // remove guest flag if exists
+      await AsyncStorage.removeItem("guest");
 
       DeviceEventEmitter.emit("userLoggedIn");
 
@@ -69,12 +69,29 @@ const LoginScreen = ({ navigation }) => {
   // CONTINUE AS GUEST
   // ---------------------------------------------------------
   const handleGuest = async () => {
-    await AsyncStorage.multiRemove(["user", "access", "refresh"]);
-    await AsyncStorage.setItem("guest", "true");
+    try {
+      // 🧹 Remove all login-related info
+      await AsyncStorage.multiRemove(["user", "access", "refresh"]);
 
-    DeviceEventEmitter.emit("userLoggedOut"); // triggers RootNavigator to re-render
+      // 🟡 Set guest flag
+      await AsyncStorage.setItem("guest", "true");
+
+      console.log("👤 Guest mode activated");
+
+      // 🔥 Notify app + reset navigation
+      DeviceEventEmitter.emit("userLoggedOut");
+
+      // 🧭 Reset navigation to clear old stack
+      navigation.getParent()?.reset({
+        index: 0,
+        routes: [{ name: "DrawerNavigator" }], // or your main home route name
+      });
+
+      Alert.alert("Guest Mode", "You are now browsing as a Guest.");
+    } catch (error) {
+      console.error("Error activating guest mode:", error);
+    }
   };
-
 return (
   <ImageBackground
     source={require('../../assets/images/bg.jpeg')}

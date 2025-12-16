@@ -122,6 +122,13 @@ export default function ViewOfferDetails() {
                     />
                 )}
 
+                {/* 🏅 MEMBERS ONLY TAG */}
+                {offer.eligible_memberships?.length > 0 && (
+                    <View style={styles.memberOnlyTag}>
+                        <Text style={styles.memberOnlyText}>MEMBERS ONLY</Text>
+                    </View>
+                )}
+
                 <Text style={styles.title}>{offer.title}</Text>
                 <Text style={styles.description}>{offer.description}</Text>
 
@@ -168,54 +175,79 @@ export default function ViewOfferDetails() {
 // STYLES
 // ----------------------------------------------------
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#fff",
-  },
-  scrollContent: {
-    paddingHorizontal: 16,
-    paddingBottom: 40,
-    paddingTop: 10, // optional small space below header
-  },
-  image: {
-    width: width - 32,
-    height: 200,
-    borderRadius: 16,
-    marginBottom: 16,
-    alignSelf: "center",
-  },
-  title: { fontSize: 24, fontWeight: "bold", marginBottom: 12 },
-  description: { fontSize: 16, color: "#555", marginBottom: 12 },
-  discount: {
-    fontSize: 16,
-    fontWeight: "bold",
-    color: "#1976D2",
-    marginBottom: 12,
-  },
-  timerBox: {
-    backgroundColor: "#F3F6FF",
-    padding: 14,
-    borderRadius: 12,
-    marginBottom: 20,
-  },
-  validLabel: { fontSize: 14, color: "#555" },
-  validValue: { fontSize: 16, fontWeight: "bold", marginBottom: 8 },
-  countdownLabel: { fontSize: 14, color: "#444", marginTop: 8 },
-  countdown: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: "#D9534F",
-    marginTop: 4,
-  },
-  servicesContainer: { marginTop: 16, marginBottom: 20 },
-  servicesTitle: { fontSize: 18, fontWeight: "bold", marginBottom: 8 },
-  serviceItem: { fontSize: 16, marginLeft: 8, marginBottom: 4 },
-  bookNow: {
-    backgroundColor: "#1976D2",
-    borderRadius: 8,
-    alignItems: "center",
-    padding: 15,
-    marginTop: 20,
-  },
-  bookNowText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
+    container: {
+        flex: 1,
+        backgroundColor: "#fff",
+    },
+    scrollContent: {
+        paddingHorizontal: 16,
+        paddingBottom: 40,
+        paddingTop: 10, // optional small space below header
+    },
+    image: {
+        width: width - 32,
+        height: 200,
+        borderRadius: 16,
+        marginBottom: 16,
+        alignSelf: "center",
+    },
+    title: { fontSize: 24, fontWeight: "bold", marginBottom: 12 },
+    description: { fontSize: 16, color: "#555", marginBottom: 12 },
+    discount: {
+        fontSize: 16,
+        fontWeight: "bold",
+        color: "#1976D2",
+        marginBottom: 12,
+    },
+    timerBox: {
+        backgroundColor: "#F3F6FF",
+        padding: 14,
+        borderRadius: 12,
+        marginBottom: 20,
+    },
+    validLabel: { fontSize: 14, color: "#555" },
+    validValue: { fontSize: 16, fontWeight: "bold", marginBottom: 8 },
+    countdownLabel: { fontSize: 14, color: "#444", marginTop: 8 },
+    countdown: {
+        fontSize: 18,
+        fontWeight: "bold",
+        color: "#D9534F",
+        marginTop: 4,
+    },
+    servicesContainer: { marginTop: 16, marginBottom: 20 },
+    servicesTitle: { fontSize: 18, fontWeight: "bold", marginBottom: 8 },
+    serviceItem: { fontSize: 16, marginLeft: 8, marginBottom: 4 },
+    bookNow: {
+        backgroundColor: "#1976D2",
+        borderRadius: 8,
+        alignItems: "center",
+        padding: 15,
+        marginTop: 20,
+    },
+    bookNowText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
+    
+    memberOnlyTag: {
+        position: "absolute",
+        top: 10,
+        right: 10,
+        backgroundColor: "#FFD700",
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 6,
+        zIndex: 2,
+        shadowColor: "#000",
+        shadowOpacity: 0.15,
+        shadowOffset: { width: 0, height: 2 },
+        shadowRadius: 3,
+        elevation: 2,
+    },
+    memberOnlyText: {
+        color: "#000",
+        fontWeight: "700",
+        fontSize: 11,
+        textTransform: "uppercase",
+        letterSpacing: 0.5,
+    },
+
 });
+

@@ -31,13 +31,17 @@ export default function HomeScreen() {
 
   const [loading, setLoading] = useState(true);
   
-
+  
   // ===== FETCH RECALLS AND PROMOTIONS =====
   useEffect(() => {
+  //     (async () => {
+  //   await AsyncStorage.clear();
+  //   console.log("✅ AsyncStorage cleared for debugging");
+  // })();
     const fetchData = async () => {
       try {
         const token = await AsyncStorage.getItem("access");
-
+        
         // Fetch recalls
         const recallsRes = await axios.get(`${BASE_URL}/api/home/recalls`, {
           headers: token ? { Authorization: `Bearer ${token}` } : {},

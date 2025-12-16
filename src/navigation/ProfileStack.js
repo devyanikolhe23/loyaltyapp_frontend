@@ -1,4 +1,3 @@
-// navigation/SupportStack.js
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import ProfileScreen from "../screens/user/ProfileScreen";
@@ -16,6 +15,7 @@ import MyCouponsScreen from "../screens/rewards/MyCouponsScreen";
 import CompletedServicesList from "../screens/CompletedServicesList";
 import FeedbackForm from "../screens/user/FeedbackandratingsScreen";
 import NotificationSettingsScreen from "../screens/user/NotificationsScreen";
+import MembershipScreen from "../screens/rewards/MembershipScreen";
 const Stack = createNativeStackNavigator();
 
 export default function ProfileStack() {
@@ -30,12 +30,6 @@ export default function ProfileStack() {
        <Stack.Screen name="ServiceStack" component={ServiceStack} />
        <Stack.Screen name="RewardsStack" component={RewardsStack}/>
        <Stack.Screen name="AddVehiclesScreen" component={AddVehiclesScreen} />
-      
-      {/* <Stack.Screen
-        name="LanguagePicker"
-        component={LanguagePicker}
-        options={{ title: "Language Picker" }}
-      /> */}
       <Stack.Screen name="BookingServiceScreen" component={BookingServiceScreen} />
       <Stack.Screen name="ReviewScreen" component={ReviewScreen} />
       <Stack.Screen name="MyCouponsScreen" component={MyCouponsScreen} />
@@ -46,6 +40,7 @@ export default function ProfileStack() {
               component={NotificationSettingsScreen}
               options={{ headerShown: false }}
             />
+      <Stack.Screen name="MembershipScreen" component={MembershipScreen} />
     </Stack.Navigator>
   );
 }

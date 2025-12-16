@@ -33,24 +33,31 @@ export default function DrawerNavigator() {
     };
   }, []);
 
-  const handleLogout = async () => {
-    await AsyncStorage.multiRemove(["user", "access", "refresh", "guest"]);
-    DeviceEventEmitter.emit("userLoggedOut");
-  };
+ const handleLogout = async () => {
+  await AsyncStorage.multiRemove(["user", "access", "refresh","guest"]);
+
+  DeviceEventEmitter.emit("userLoggedOut");
+
+  navigation.getParent()?.reset({
+    index: 0,
+    routes: [{ name: "Login" }],
+  });
+};
+
 
   const goToTab = (tabName, label) => {
     setActiveItem(label);
     navigation.navigate("MainTabs", { screen: tabName });
 
   };
-  // const goToNestedScreen = (tabName, nestedScreen, label) => {
-  //   setActiveItem(label);
-  //   navigation.navigate("MainTabs", {
-  //     screen: tabName,
-  //     params: { screen: nestedScreen },
-  //   });
+  const goToNestedScreen = (tabName, nestedScreen, label) => {
+    setActiveItem(label);
+    navigation.navigate("MainTabs", {
+      screen: tabName,
+      params: { screen: nestedScreen },
+    });
 
-  // };
+  };
 
   return (
     <Drawer.Navigator
@@ -85,12 +92,33 @@ export default function DrawerNavigator() {
               active={activeItem === "Profile"}
               onPress={() => goToTab("Profile", "Profile")}
             />
-            {/* <DrawerButton
+            <DrawerButton
               label="Coupons"
               icon="ticket-outline"
               active={activeItem === "Coupons"}
               onPress={() => goToNestedScreen("Profile", "MyCouponsScreen", "Coupons")}
-            /> */}
+            />
+            <DrawerButton
+              label="Showrooms"
+              icon="business-outline"
+              active={activeItem === "Showrooms"}
+              onPress={() => goToNestedScreen("Home", "ShowroomsScreen", "Showrooms")}
+            />
+
+            <DrawerButton
+              label="Refer a Friend"
+              icon="people-outline"
+              active={activeItem === "Refer a Friend"}
+              onPress={() => goToNestedScreen("Profile", "ReferFriendScreen", "Refer a Friend")}
+            />
+
+            <DrawerButton
+              label="Terms & Conditions"
+              icon="document-text-outline"
+              active={activeItem === "Terms & Conditions"}
+              onPress={() => goToNestedScreen("Support", "TermsAndConditionsScreen", "Terms & Conditions")}
+            />
+
             <DrawerButton
               label="Support"
               icon="help-circle-outline"

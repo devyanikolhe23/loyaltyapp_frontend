@@ -20,11 +20,24 @@ const LoyaltyRewardsScreen = ({ navigation }) => {
   const [rewards, setRewards] = useState([]);
   const [earnRules, setEarnRules] = useState([]);
   const [loading, setLoading] = useState(true);
-
+  const [membership, setMembership] = useState(null);
   useEffect(() => {
     fetchAll();
   }, []);
-
+  useEffect(() => {
+    const fetchMembership = async () => {
+      try {
+        const token = await AsyncStorage.getItem("access");
+        const res = await axios.get(`${BASE_URL}/api/memberships/my_membership/`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setMembership(res.data);
+      } catch {
+        setMembership(null);
+      }
+    };
+    fetchMembership();
+  }, []);
 
   const buildHeaders = (accessToken) => ({
     Authorization: accessToken ? `Bearer ${accessToken}` : "",
@@ -183,7 +196,7 @@ const LoyaltyRewardsScreen = ({ navigation }) => {
           <Icon name="arrow-left" size={24} color="#000" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Loyalty Rewards</Text>
-           
+
       </View>
 
       {/* Points */}
@@ -198,6 +211,13 @@ const LoyaltyRewardsScreen = ({ navigation }) => {
           <View style={[styles.progressBarFill, { width: `${progressPct}%` }]} />
         </View>
       </View>
+      {membership && membership.plan?.benefits?.loyalty_bonus && (
+        <View style={styles.membershipBonusBox}>
+          <Text style={styles.membershipBonusText}>
+            🎁 {membership.plan.tier} Member Bonus: +{membership.plan.benefits.loyalty_bonus} Points per booking
+          </Text>
+        </View>
+      )}
 
       {/* Rewards */}
       <Text style={styles.sectionTitle}>Available Rewards</Text>
@@ -288,7 +308,7 @@ export default LoyaltyRewardsScreen;
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff", paddingHorizontal: 16 },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 12 },
-  headerTitle: { fontSize: 18, fontWeight: "600",width: '90%', textAlign: 'center' },
+  headerTitle: { fontSize: 18, fontWeight: "600", width: '90%', textAlign: 'center' },
   profileSection: { alignItems: "center", marginVertical: 20 },
   profileImage: { width: 90, height: 90, borderRadius: 45, marginBottom: 10 },
   points: { fontSize: 28, fontWeight: "700" },
@@ -305,4 +325,16 @@ const styles = StyleSheet.create({
   redeemButton: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 },
   redeemText: { fontWeight: "600" },
   earnCard: { flexDirection: "row", alignItems: "center", backgroundColor: "#F9FAFB", padding: 12, borderRadius: 12, marginBottom: 10, justifyContent: "space-between" },
+  membershipBonusBox: {
+    backgroundColor: "#FFF8E1",
+    borderRadius: 10,
+    padding: 10,
+    marginVertical: 10,
+  },
+  membershipBonusText: {
+    color: "#8B6B00",
+    fontWeight: "600",
+    textAlign: "center",
+  },
+
 });

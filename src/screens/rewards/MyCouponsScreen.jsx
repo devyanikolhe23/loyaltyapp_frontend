@@ -19,11 +19,24 @@ const BASE_URL = `${API_BASE}`;
 export default function MyCouponsScreen({ navigation }) {
   const [coupons, setCoupons] = useState([]);
   const [loading, setLoading] = useState(true);
-
+  const [membership, setMembership] = useState(null);
   useEffect(() => {
     fetchCoupons();
   }, []);
-
+  useEffect(() => {
+    const fetchMembership = async () => {
+      try {
+        const token = await AsyncStorage.getItem("access");
+        const res = await axios.get(`${BASE_URL}/api/memberships/my_membership/`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setMembership(res.data);
+      } catch {
+        setMembership(null);
+      }
+    };
+    fetchMembership();
+  }, []);
   const fetchCoupons = async () => {
     try {
       const token = await AsyncStorage.getItem("access");
@@ -81,8 +94,41 @@ export default function MyCouponsScreen({ navigation }) {
                     <Text style={styles.codeText}>{coupon.code}</Text>
                   </View>
                 </View>
+                {/* {coupon.eligible_memberships?.length > 0 && (
+                  <Text style={styles.eligibleText}>
+                    Eligible: {coupon.eligible_memberships.map((m) => m.tier).join(", ")}
+                  </Text>
+                )} */}
                 <TouchableOpacity
+                  style={[
+                    styles.applyButton,
+                    (!coupon.can_apply || coupon.used) && { backgroundColor: "#ccc" },
+                  ]}
+                  disabled={!coupon.can_apply || coupon.used}
+                  onPress={() => {
+                    if (coupon.used) {
+                      Alert.alert("Coupon Used", "You have already used this coupon.");
+                    } else if (!coupon.can_apply) {
+                      Alert.alert("Members Only", "Only members can use this coupon.");
+                    } else {
+                      navigation.navigate("BookingServiceScreen", {
+                        appliedCouponCode: coupon.code,
+                        appliedCouponTitle: coupon.title,
+                        appliedCouponId: coupon.id,
+                      });
+                    }
+                  }}
+                >
+                  <Text style={styles.applyText}>
+                    {coupon.used ? "Already Used" : coupon.can_apply ? "Apply" : "Members Only"}
+                  </Text>
+                </TouchableOpacity>
+
+                {/* <TouchableOpacity
                   style={styles.applyButton}
+                  // !coupon.can_apply && { backgroundColor: "#ccc" },
+                  // ]}
+                  // disabled={!coupon.can_apply}
                   onPress={() =>
                     navigation.navigate("BookingServiceScreen", {
                       appliedCouponCode: coupon.code,
@@ -91,16 +137,19 @@ export default function MyCouponsScreen({ navigation }) {
                     })
                   }
                 >
-                  <Text style={styles.applyText}>Apply</Text>
-                </TouchableOpacity>
+                  <Text style={styles.applyText}>
+                    Apply
+                  </Text>
+                </TouchableOpacity> */}
               </View>
             </View>
           ))
         ) : (
           <Text style={styles.noCouponsText}>No coupons available right now.</Text>
-        )}
-      </ScrollView>
-    </View>
+        )
+        }
+      </ScrollView >
+    </View >
   );
 }
 
@@ -138,4 +187,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginTop: 30,
   },
+  eligibleText: {
+    color: "#555",
+    fontSize: 12,
+    marginTop: 4,
+  },
+
 });
